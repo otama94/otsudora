@@ -1,0 +1,1156 @@
+/* ===== 全体 ===== */
+* {
+  box-sizing: border-box;
+}
+html {
+  height: 100%;
+  background: var(--sky3) linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 55%, var(--sky3) 100%) no-repeat;
+}
+body {
+  position: relative;
+  margin: 0;
+  font-family: "Hiragino Sans", "Meiryo", sans-serif;
+  color: #1e3a5f;
+}
+/* 字の上下のずれを直したフォント（app.js で作る）が使えるときは、それを先に使う */
+html.text-fix body {
+  font-family: "OtsuText", "Hiragino Sans", "Meiryo", sans-serif;
+}
+h1, h2, p, ul {
+  margin: 0;
+  padding: 0;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* ===== 画面（スマホ1画面に収める） ===== */
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 480px;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  padding: 12px;
+}
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* ===== 時間で変わる空の色 ===== */
+/* 空の色を「色」として登録すると、色が変わるときにゆっくり変化させられる */
+@property --sky1 { syntax: "<color>"; inherits: true; initial-value: #4f9fec; }
+@property --sky2 { syntax: "<color>"; inherits: true; initial-value: #a9d3fb; }
+@property --sky3 { syntax: "<color>"; inherits: true; initial-value: #e3f1ff; }
+/* 昼（最初の色） */
+:root {
+  --sky1: #4f9fec; --sky2: #a9d3fb; --sky3: #e3f1ff;
+  --far: #8fb3dc; --near: #8fd27b; --tree: #4f9e4a; --tree-light: #72bf5f; --tree-dark: #3a7d45; --trunk: #6d4e33; --shrub: #5fae55; --shrub-light: #7cc76a; --flower: #ffc2d1;
+  --road: #6b7480; --pole: #5d6670; --lamp: #f3f1e6; --glow: 0;
+  --sun: #fff3b0; --sun-size: 0.16; --sun-x: 18%; --sun-y: 64%;
+  --car: #ff7a59; --window: #d6ecff; --cloud: 0.85; --stars: 0; --beam: 0;
+  --card: rgba(255, 255, 255, 0.5);
+  --on-sky: #1e3a5f;
+}
+html[data-time="morning"] {
+  --sky1: #9fc9f5; --sky2: #ffd7b0; --sky3: #ffe9c9;
+  --far: #9fb6d6; --near: #9fd88a; --tree: #5aad52; --tree-light: #7fca69; --tree-dark: #43884c; --trunk: #7a5a3a; --shrub: #6dbb5e; --shrub-light: #8bd277; --flower: #ffd0dc;
+  --road: #7a828c; --pole: #6a727c; --lamp: #f3f1e6; --glow: 0;
+  --sun: #ffd36b; --sun-size: 0.18; --sun-x: 12%; --sun-y: 46%;
+  --car: #ff7a59; --window: #d6ecff; --cloud: 0.85; --stars: 0; --beam: 0;
+  --card: rgba(255, 255, 255, 0.5);
+  --on-sky: #1e3a5f;
+}
+html[data-time="evening"] {
+  --sky1: #4a3f8f; --sky2: #e0708a; --sky3: #ffb36b;
+  --far: #5b3f6e; --near: #3d2a52; --tree: #2c1e3d; --tree-light: #3d2a55; --tree-dark: #211630; --trunk: #241830; --shrub: #33244a; --shrub-light: #45325f; --flower: #7a4d72;
+  --road: #2b2238; --pole: #231b30; --lamp: #ffd27a; --glow: 0.25;
+  --sun: #ffc46b; --sun-size: 0.22; --sun-x: 20%; --sun-y: 40%;
+  --car: #d9583f; --window: #ffd9a8; --cloud: 0.6; --stars: 0; --beam: 0;
+  --card: rgba(255, 255, 255, 0.65);
+  --on-sky: #ffffff;
+}
+html[data-time="night"] {
+  --sky1: #070d24; --sky2: #14245a; --sky3: #2b3f7c;
+  --far: #1d2a55; --near: #141d3d; --tree: #0d142d; --tree-light: #18234d; --tree-dark: #090f22; --trunk: #0b1126; --shrub: #10183a; --shrub-light: #1b2756; --flower: #2a3560;
+  --road: #1b1f2e; --pole: #0e1428; --lamp: #ffe08a; --glow: 0.45;
+  --sun: #f4f1d0; --sun-size: 0.13; --sun-x: 15%; --sun-y: 68%;
+  --car: #a84a3c; --window: #ffe9a0; --cloud: 0.15; --stars: 1; --beam: 0.35;
+  --card: rgba(255, 255, 255, 0.68);
+  --on-sky: #ffffff;
+}
+/* 時間帯が変わったら、3秒かけて色を変える（最初に開いたときは変化させない） */
+html.sky-ready {
+  transition: --sky1 3s, --sky2 3s, --sky3 3s;
+}
+html.sky-ready .parts *, html.sky-ready .scene *, html.sky-ready .bar-title, html.sky-ready body::before {
+  transition: fill 3s, stroke 3s, background-color 3s, color 3s, opacity 3s, right 3s, bottom 3s, height 3s, box-shadow 3s;
+}
+
+/* 夜の星（画面全体の後ろ） */
+body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px, #ffffff 50%, transparent),
+    radial-gradient(1px 1px at 90px 80px, #ffffff 50%, transparent),
+    radial-gradient(1.5px 1.5px at 140px 20px, #ffffff 50%, transparent),
+    radial-gradient(1px 1px at 60px 120px, #ffffff 50%, transparent),
+    radial-gradient(1px 1px at 170px 110px, #ffffff 50%, transparent);
+  background-size: 190px 150px;
+  opacity: var(--stars);
+}
+
+/* ===== 景色と走る車 ===== */
+/* 部品をまとめた SVG は、場所を取らないようにする */
+.parts {
+  position: absolute;
+}
+/* 絵の部品の色 */
+.cloud { fill: #ffffff; }
+.mountain { fill: var(--far); }
+.hill { fill: var(--near); }
+.tree { fill: var(--tree); }
+.tree-light { fill: var(--tree-light); }
+.tree-dark { fill: var(--tree-dark); }
+.trunk { fill: var(--trunk); }
+.shrub { fill: var(--shrub); }
+.shrub-light { fill: var(--shrub-light); }
+.flower { fill: var(--flower); }
+.pole { fill: none; stroke: var(--pole); stroke-width: 3; }
+.lamp-head { fill: var(--pole); }
+.lamp { fill: var(--lamp); }
+.lamp-glow { opacity: var(--glow); }
+.glow-color { stop-color: var(--lamp); }
+/* 景色の箱：画面の下に幅いっぱいで置き、高さは画面の大きさに合わせて変える */
+:root {
+  --h: clamp(180px, min(max(62vw, 36dvh), 46dvh), 380px);  /* 景色の高さ */
+}
+.scene {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--h);
+  overflow: hidden;
+  pointer-events: none;
+}
+/* 流れる絵：横300の絵を10枚並べた帯を、1枚分（10%）ずらしてはくり返す */
+.flow {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 3000 / 210;
+  animation: flow linear infinite;
+}
+@keyframes flow {
+  to { transform: translateX(-10%); }
+}
+/* 横600の絵（丘と木、道ばた）は、帯の5分の1（20%）ずらす */
+@keyframes flow-wide {
+  to { transform: translateX(-20%); }
+}
+.clouds { animation-duration: 80s; opacity: var(--cloud); }
+.far { animation-duration: 50s; }
+.near { animation-name: flow-wide; animation-duration: 28s; }
+.roadside { bottom: -7%; animation-name: flow-wide; animation-duration: 14s; }  /* 道路が細くなった分だけ下げて、低木と街灯を道路のふちに立たせる */
+.road {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 15%;
+  background-color: var(--road);
+}
+.sun {
+  position: absolute;
+  right: var(--sun-x);
+  bottom: var(--sun-y);
+  height: calc(var(--h) * var(--sun-size));
+  aspect-ratio: 1;
+  background-color: var(--sun);
+  border-radius: 50%;
+  box-shadow: 0 0 30px var(--sun);
+}
+/* 車は止まったまま。車体の小さなゆれと、タイヤの回転だけ動く */
+.car {
+  position: absolute;
+  left: max(14px, calc(50vw - 226px));
+  bottom: 4%;
+  width: calc(var(--h) * 0.44);
+  aspect-ratio: 170 / 56;
+}
+/* 車体はいつも小さく上下にゆれる */
+.car-body { animation: bob 0.5s ease-in-out infinite alternate; }
+@keyframes bob {
+  to { transform: translateY(1px); }
+}
+/* 車全体は、小石をふんだように6秒ごとに「ガタン」とゆれる（前のタイヤ → 後ろのタイヤの順、約0.4秒） */
+.car {
+  transform-origin: 30% 100%;
+  animation: bump 6s ease-out infinite;
+}
+@keyframes bump {
+  0%, 93%, 100% { transform: none; }
+  94% { transform: translateY(-2px) rotate(-1.5deg); }
+  95.5% { transform: translateY(0.5px) rotate(0.3deg); }
+  97% { transform: translateY(-1.5px) rotate(1deg); }
+  98.5% { transform: none; }
+}
+.car-paint { fill: var(--car); }
+.car-window { fill: var(--window); }
+.car-light { fill: #ffe27a; }
+.car-tail { fill: #ff4b4b; }
+.beam { fill: #fff3a6; opacity: var(--beam); }
+.wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 0.6s linear infinite;
+}
+.tire { fill: #2a2a2a; }
+.rim { fill: #c9ced6; }
+.rim-hole { fill: #6b7480; }
+.hub { fill: #8a939d; }
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+/* 割り勘の画面：カードとタブを道路の上で止めて、車が見えるようにする */
+:root {
+  --road-top: calc(round(var(--h) * 0.15, 1px) + 6px);  /* 画面の下から、道路の少し上まで（round で1px単位にそろえ、半端な位置に置かない） */
+}
+#trip-screen {
+  padding-bottom: var(--road-top);
+}
+/* 動きを減らす設定にしている人には、止めた絵を見せる */
+@media (prefers-reduced-motion: reduce) {
+  .flow, .car, .car-body, .wheel, .slide { animation: none; }
+}
+
+/* ===== 上のバー（ホームと割り勘の画面で同じ形） ===== */
+.app-bar, #trip-list {
+  position: relative;
+}
+.app-bar {
+  flex: none;
+  display: flex;
+  align-items: flex-start;  /* 上ぞろえ（ボタンと見出しの1行目の高さをそろえる） */
+  gap: 8px;
+  height: 103px;            /* 前のホームの見出しと同じ高さ */
+  padding-top: 14px;
+  color: var(--on-sky);
+}
+.bar-space {
+  flex: none;
+  width: 44px;  /* 左のボタンと同じ幅をあけて、タイトルを真ん中にする */
+}
+.bar-title {
+  flex: 1;
+  min-width: 0;
+  padding-top: 2px;  /* 見出しの1行（40px）の真ん中を、44pxのボタンの真ん中にそろえる */
+  text-align: center;
+}
+.bar-title h1 {
+  overflow: hidden;
+  font-size: 26px;
+  line-height: 40px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bar-title p {
+  font-size: 13px;
+  line-height: 19px;
+}
+#trip-name {
+  font-size: 20px;  /* 割り勘の名前は長くなりやすいので小さめ（行の高さは同じ40px） */
+}
+
+/* ===== ホーム画面 ===== */
+#trip-list, #expense-list {
+  padding-bottom: 84px;
+}
+#trip-list .swipe {
+  margin-bottom: 10px;
+  border-radius: 16px;
+}
+.trip-card {
+  display: flex;
+  align-items: center;
+  padding-right: 12px;
+  background: rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.trip-open {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 8px 14px 16px;
+  text-align: left;
+  color: #1e3a5f;
+  background: none;
+}
+.trip-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: bold;
+}
+.trip-card-info {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #5a7a9a;
+}
+.badge {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 10px;
+  font-size: 12px;
+  color: #4a6078;
+  background: #e8eef5;
+  border-radius: 999px;
+}
+.badge .icon {
+  width: 14px;
+  height: 14px;
+}
+.badge.unpaid {
+  color: #8a4b00;
+  background: #ffe8c7;
+}
+
+/* ===== 丸いボタンとタブ ===== */
+.icon-btn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 20px;
+  color: #1e3a5f;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+}
+.tabs {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 12px;
+}
+.tab {
+  flex: 1;
+  padding: 10px 0;
+  font-size: 14px;
+  color: #3f5f80;
+  background: none;
+}
+.tab.on {
+  font-weight: bold;
+  color: #ffffff;
+  background: #2b7de0;
+}
+/* スマホのキーボードが出ている間は、下のタブを隠す（キーボードの上にタブが乗らないように）
+   keyboard-open は、画面の高さが大きく縮んだときに app.js が付ける。
+   キーボードだけ閉じて、入力欄にカーソルが残っているときは、タブを出す
+   pointer: coarse は「指でさわる機械」。PC では隠さない */
+@media (pointer: coarse) {
+  html.keyboard-open #trip-screen:has(.panel input:focus) .tabs {
+    display: none;
+  }
+}
+/* 絵のアイコン（SVG）：線で描き、色は文字の色に合わせる */
+.icon {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon .dot {
+  fill: currentColor;
+  stroke: none;
+}
+/* 文字の横に並べる小さいアイコン */
+.icon.small {
+  width: 18px;
+  height: 18px;
+}
+/* アイコンと文字を横に並べ、上下のまん中をそろえる */
+.with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+/* ===== カード（白い箱） ===== */
+.card {
+  padding: 14px;
+  background: var(--card);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(60, 120, 200, 0.15);
+}
+.panel {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+/* ===== 入力欄とボタン ===== */
+.row {
+  display: flex;
+  gap: 8px;
+}
+input, select, textarea {
+  font-family: inherit;
+}
+input, select {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  font-size: 16px;
+  color: #1e3a5f;
+  background: #ffffff;
+  border: 2px solid #cfe5ff;
+  border-radius: 10px;
+}
+input:focus, select:focus {
+  outline: none;
+  border-color: #4a9eff;
+}
+input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+button {
+  padding: 10px 16px;
+  font-size: 16px;
+  font-family: inherit;
+  color: #ffffff;
+  background: #2b7de0;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+button:active {
+  opacity: 0.7;
+}
+/* ＋ボタン：ホームと支出のタブで、画面の同じ場所に置く（下のタブの上） */
+.fab {
+  position: absolute;
+  right: 28px;
+  bottom: calc(var(--road-top) + 48px + 10px + 16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(30, 80, 150, 0.4);
+  z-index: 2;
+}
+.fab .icon {
+  width: 30px;
+  height: 30px;
+  stroke-width: 2.4;
+}
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-size: 14px;
+  color: #5a7a9a;
+}
+.setting select {
+  flex: none;
+  padding: 6px 8px;
+}
+#percent-box {
+  display: flex;
+  align-items: center;
+}
+#discount-percent {
+  width: 56px;
+  padding: 6px;
+}
+.drive-share {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.drive-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 14px;
+  color: #5a7a9a;
+}
+.drive-inputs label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.drive-inputs input {
+  width: 60px;
+  padding: 6px;
+}
+.note {
+  font-size: 13px;
+  color: #5a7a9a;
+}
+
+/* ===== 1人あたりの金額 ===== */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 8px 12px;
+  font-size: 12px;
+  text-align: left;
+  color: #4a6a8a;
+  background: rgba(227, 240, 255, 0.75);
+}
+.summary strong {
+  display: block;
+  font-size: 15px;
+  color: #1e3a5f;
+  white-space: nowrap;
+}
+.summary-more {
+  margin-left: auto;
+  color: #2b6cb0;
+}
+
+/* ===== 一覧 ===== */
+li, .item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(240, 247, 255, 0.65);
+}
+li {
+  margin-bottom: 6px;
+  border-radius: 10px;
+}
+.item span, .transfer-label span {
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.expense-item {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.expense-body {
+  flex: 1;
+  min-width: 0;
+}
+/* 1行目：項目のアイコンと、名前・金額 */
+.expense-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.expense-head .icon {
+  width: 20px;
+  height: 20px;
+  color: #2b6cb0;
+}
+/* 2行目の割引の印 */
+.discount-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+  vertical-align: top;
+  color: #c2410c;
+}
+.discount-mark .icon {
+  width: 16px;
+  height: 16px;
+}
+.menu-btn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-right: -8px;
+  padding: 0;
+  color: #4a6078;
+  background: none;
+}
+.menu-btn .icon {
+  width: 22px;
+  height: 22px;
+}
+.driver-btn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  padding: 5px 10px;
+  font-size: 13px;
+  color: #5a7a9a;
+  background: #ddeafa;
+}
+.driver-btn.on {
+  color: #ffffff;
+  background: #2b7de0;
+}
+.empty {
+  display: block;
+  padding: 32px 0;
+  font-size: 14px;
+  line-height: 1.8;
+  text-align: center;
+  color: #4a6a8a;
+  background: none;
+}
+.card.empty {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+/* ===== 横にスワイプできる行 ===== */
+.swipe {
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.swipe::-webkit-scrollbar {
+  display: none;
+}
+.swipe-body {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.swipe-delete {
+  flex: 0 0 80px;
+  padding: 0;
+  scroll-snap-align: end;
+  background: #d92d20;
+  border-radius: 0;
+}
+
+/* ===== グラフ ===== */
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  font-size: 13px;
+  color: #5a7a9a;
+}
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 2px;
+}
+.person {
+  display: block;
+  width: 100%;
+  padding: 8px 0;
+  font-size: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border-top: 1px solid #e3effc;
+  border-radius: 0;
+}
+.person-top span:last-child {
+  color: #2b6cb0;
+}
+.chart-hint {
+  text-align: center;
+}
+.person-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+  font-size: 14px;
+  font-weight: bold;
+}
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.bar-label {
+  width: 3em;
+  color: #5a7a9a;
+}
+.bar-track {
+  flex: 1;
+  height: 9px;
+}
+.bar {
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+}
+.paid {
+  background: #2b7de0;
+}
+.share {
+  background: #f0a030;
+}
+.bar-value {
+  width: 6em;
+  text-align: right;
+}
+
+/* ===== 1人の計算式 ===== */
+.calc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+.calc-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  background: rgba(240, 247, 255, 0.8);
+  border-radius: 10px;
+}
+.calc-head {
+  font-weight: bold;
+}
+.calc-result {
+  font-weight: bold;
+  text-align: right;
+  color: #c05a00;
+}
+.calc-total {
+  background: rgba(255, 244, 224, 0.85);
+}
+
+/* ===== 精算 ===== */
+.transfer-label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.transfer-amount {
+  margin-left: auto;
+  font-weight: bold;
+  color: #2b6cb0;
+}
+.done {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+#copy-text {
+  height: 140px;
+  padding: 10px;
+  font-size: 16px;
+  border: 2px solid #cfe5ff;
+  border-radius: 10px;
+}
+
+/* 端数を受け取る人とルーレット */
+.roulette {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.roulette-names {
+  position: relative;  /* 光っている名前の位置を、この箱の中で測るため */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 100px;   /* 3行まで。人数が多いときは、この中でスクロールする */
+  overflow-y: auto;
+}
+.name-chip {
+  padding: 5px 12px;
+  font-size: 13px;
+  color: #3f5f80;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+}
+.name-chip.on {
+  font-weight: bold;
+  color: #ffffff;
+  background: #f0a030;
+}
+#spin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  font-size: 14px;
+}
+#spin .icon {
+  width: 20px;
+  height: 20px;
+}
+/* 「すべての支払いが終わりました」のチェックのアイコン */
+#transfer-progress {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#calc-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ===== 下から出るシート ===== */
+dialog {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  margin: auto auto 0;
+  padding: 18px 16px;
+  color: #1e3a5f;
+  background: rgba(255, 255, 255, 0.85);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: none;
+  border-radius: 20px 20px 0 0;
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+dialog[open] > * {
+  flex-shrink: 0;
+}
+dialog::backdrop {
+  background: rgba(20, 50, 90, 0.2);
+}
+dialog h2 {
+  outline: none;
+  font-size: 17px;
+  color: #2b6cb0;
+}
+.field {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: #5a7a9a;
+}
+.field input {
+  width: 100%;
+  margin-top: 4px;
+}
+.main-btn {
+  flex: 2;
+}
+.sub-btn {
+  flex: 1;
+  color: #4a6078;
+  background: #e3ebf3;
+}
+.text-btn {
+  font-size: 14px;
+  color: #b42318;
+  background: none;
+}
+.participants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+.chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 7px 14px;
+  font-size: 14px;
+  color: #4a6078;
+  background: #f0f7ff;
+  border: 1.5px solid #c9dcf0;
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+}
+/* チェックボックスは見えなくして、チップ全体で押す */
+.chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+/* 選んだチップは、枠を濃い青、内側を薄い青にする（:has は「中に〇〇を持つ」） */
+.chip:has(input:checked) {
+  font-weight: bold;
+  color: #1e5fae;
+  background: #d6e8fc;
+  border-color: #2b6cb0;
+}
+.chip:has(input:focus-visible) {
+  outline: 2px solid #2b6cb0;
+  outline-offset: 2px;
+}
+.check-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.check-line .icon {
+  margin-right: -3px;  /* アイコンと文字の間は、ほかと同じ3pxにする */
+}
+/* 割引のチェックと、下のボタンの間を広げる（キャンセルの押しまちがいを防ぐ） */
+#expense-dialog .check-line {
+  margin-bottom: 12px;
+}
+
+/* ===== 項目を選ぶ9つのボタン ===== */
+/* 3列 × 3行に並べる */
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+/* 1つのボタン。見た目は「割る人」のチップに合わせる */
+.cat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 40px;
+  padding: 0 4px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: #4a6078;
+  background: #f0f7ff;
+  border: 1.5px solid #c9dcf0;
+  border-radius: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.cat .icon {
+  width: 20px;
+  height: 20px;
+}
+/* ラジオボタン（丸い選択肢）は見えなくして、ボタン全体で押す */
+.cat input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+/* 選んだボタンは、チップと同じく枠を濃い青、内側を薄い青にする */
+.cat:has(input:checked) {
+  font-weight: bold;
+  color: #1e5fae;
+  background: #d6e8fc;
+  border-color: #2b6cb0;
+}
+.cat:has(input:focus-visible) {
+  outline: 2px solid #2b6cb0;
+  outline-offset: 2px;
+}
+
+/* ===== 使い方（チュートリアル） ===== */
+/* 画面の真ん中に出す白い箱（半透明にしない） */
+.tutorial {
+  max-width: 360px;
+  margin: auto;
+  padding: 24px 20px 18px;
+  text-align: center;
+  background: #ffffff;
+  border-radius: 20px;
+}
+.tutorial::backdrop {
+  background: rgba(20, 50, 90, 0.45);
+}
+/* 3枚のスライドを同じ場所に重ねる。箱の高さがいちばん高いスライドに合うので、切りかえても矢印が動かない */
+.slides {
+  display: grid;
+  touch-action: pan-y;  /* 横の指の動きは、ブラウザではなくスワイプに使う */
+}
+.slide {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  visibility: hidden;
+}
+.slide.on {
+  visibility: visible;
+  animation: slide-in 0.3s ease-out;
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(16px); }
+}
+.slide-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto;
+  color: #ff7a59;  /* 車と同じコーラル */
+}
+.tutorial h2 {
+  font-size: 20px;
+}
+.slide p {
+  font-size: 15px;
+  line-height: 1.7;
+}
+.steps {
+  padding-left: 1.6em;
+  font-size: 15px;
+  line-height: 1.7;
+  text-align: left;
+}
+.steps li {
+  display: list-item;  /* 一覧の行の形（横並び・背景）を使わず、ふつうの番号付きリストにする */
+  margin-bottom: 6px;
+  padding: 0;
+  background: none;
+}
+.tutorial .row button {
+  flex: 1;
+  white-space: nowrap;  /* ボタンの文字を折り返さない */
+}
+#slides {
+  outline: none;
+}
+.skip-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 6px 12px;
+  font-size: 14px;
+  color: #5a7a9a;
+  background: none;
+}
+.slide-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.arrow-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #2b6cb0;
+  background: #e8f1fb;
+  border-radius: 50%;
+}
+.arrow-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.dots span {
+  width: 8px;
+  height: 8px;
+  background: #c9dcf0;
+  border-radius: 50%;
+  transition: width 0.2s;
+}
+.dots .on {
+  width: 22px;
+  background: #2b6cb0;
+  border-radius: 4px;
+}
+
+/* ===== メニューと確認の窓 ===== */
+.menu {
+  width: 140px;
+  margin: 0;
+  padding: 6px;
+  border-radius: 12px;
+  outline: none;
+  box-shadow: 0 4px 16px rgba(30, 80, 150, 0.35);
+}
+.menu[open] {
+  gap: 0;
+}
+.menu::backdrop {
+  background: none;
+}
+.menu button {
+  padding: 12px;
+  text-align: left;
+  color: #1e3a5f;
+  background: none;
+}
+.menu .danger {
+  color: #d92d20;
+}
+.confirm {
+  width: 300px;
+  margin: auto;
+  border-radius: 16px;
+}
+.confirm p {
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.danger-btn {
+  flex: 1;
+  background: #d92d20;
+}

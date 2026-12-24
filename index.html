@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+  <title>おつドラ｜登録不要の割り勘アプリ・運転手割引にも対応</title>
+  <meta name="description" content="飲み会も旅行も、かんたんに割り勘できるアプリ。車で出かけるときは、運転手の負担を0円・半額・〇%引きにできます。誰が誰にいくら払うかも自動で計算。登録不要・無料。">
+  <meta property="og:title" content="おつドラ｜登録不要の割り勘アプリ・運転手割引にも対応">
+  <meta property="og:description" content="運転手にやさしい割り勘アプリ。ガソリン代・高速代も、飲み会も、登録なしでかんたんに精算。">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="style.css?v=20261224b">
+</head>
+<body>
+  <!-- ===== 景色の部品（くり返し使う絵の型） ===== -->
+  <svg class="parts" width="0" height="0" aria-hidden="true">
+    <defs>
+      <!-- アイコン（線だけ・24×24）。<use href="#i-〇〇"> で何回も使う -->
+      <!-- 車（運転手） -->
+      <g id="i-car" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 16.5H4a1 1 0 0 1-1-1v-3a2 2 0 0 1 1.4-1.9l1.8-.6 2-3.4A2 2 0 0 1 9.9 5.6h4.2a2 2 0 0 1 1.7 1l2 3.4 1.8.6A2 2 0 0 1 21 12.5v3a1 1 0 0 1-1 1h-1.7M9.3 16.5h5.4M6.2 10.1h11.6"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></g>
+      <!-- えんぴつ（編集） -->
+      <g id="i-edit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l1-4L15.6 5.4a2 2 0 0 1 2.8 0l.2.2a2 2 0 0 1 0 2.8L9 18zM14 7l3 3"/></g>
+      <!-- ガソリン -->
+      <g id="i-fuel" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3.5 20h13M7.5 7.5h5V11h-5zM15 9.5h1.5A1.5 1.5 0 0 1 18 11v4.5a1.25 1.25 0 0 0 2.5 0V8.5L18.2 6"/></g>
+      <!-- 高速道路 -->
+      <g id="i-road" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 4L4 20M15.5 4L20 20M12 5.5v2M12 10.5v3M12 16.5V19"/></g>
+      <!-- 駐車場 -->
+      <g id="i-parking" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M9.5 17V7.5h3.3a2.8 2.8 0 0 1 0 5.6H9.5"/></g>
+      <!-- かぎ（レンタカー） -->
+      <g id="i-key" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h8.5M17.5 12v3M20.5 12v2.2"/></g>
+      <!-- プラグ（充電） -->
+      <g id="i-plug" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5V8M14.5 3.5V8M7 8h10v3a5 5 0 0 1-10 0V8zM12 16v4.5"/></g>
+      <!-- どんぶり（飲食） -->
+      <g id="i-food" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5h17M4.5 12.5a7.5 7.5 0 0 0 15 0M11 9.5l2.5-6M14 9.5l4.5-5.5"/></g>
+      <!-- ベッド（宿泊） -->
+      <g id="i-bed" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5V19M3 15h18v4M11 15v-3.5h7.5A2.5 2.5 0 0 1 21 14v1"/><circle cx="7" cy="12.3" r="1.8"/></g>
+      <!-- チケット（入場料・体験） -->
+      <g id="i-ticket" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7h17v3a2 2 0 0 0 0 4v3h-17v-3a2 2 0 0 0 0-4z"/><path stroke-dasharray="2 2.5" d="M14.5 8.5v7"/></g>
+      <!-- 名札（その他） -->
+      <g id="i-tag" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.2V5A1.5 1.5 0 0 1 5 3.5h7.2l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.6 6.6a1.5 1.5 0 0 1-2.1 0z"/><circle fill="currentColor" stroke="none" cx="8" cy="8" r="1.4"/></g>
+      <!-- チェック（済み） -->
+      <g id="i-check" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></g>
+      <!-- まと（ルーレット） -->
+      <g id="i-target" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle fill="currentColor" stroke="none" cx="12" cy="12" r="1.5"/></g>
+      <!-- レシート（使い方） -->
+      <g id="i-receipt" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3zM9 8h6M9 11.5h6M9 15h3.5"/></g>
+      <!-- ハンドル（運転手にやさしい） -->
+      <g id="i-wheel" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3.3 11h6.3M14.4 11h6.3M12 14.5V21"/></g>
+      <!-- 1枚分は横300・縦210。<pattern> にすると、横にすきまなく並べられる -->
+      <pattern id="p-clouds" width="300" height="210" patternUnits="userSpaceOnUse">
+        <path class="cloud" d="M30 40Q18 40 21 31Q24 24 33 26Q36 14 50 16Q60 10 68 19Q82 16 83 27Q94 29 91 36Q89 40 82 40Z M190 30Q182 30 184 24Q186 19 192 20Q195 12 205 13Q213 9 219 16Q229 14 230 22Q237 24 235 28Q233 30 228 30Z"/>
+      </pattern>
+      <pattern id="p-far" width="300" height="210" patternUnits="userSpaceOnUse">
+        <path class="mountain" d="M0 120L35 95L70 112L115 66L160 108L200 82L245 104L275 92L300 120V210H0Z"/>
+      </pattern>
+      <pattern id="p-near" width="600" height="210" patternUnits="userSpaceOnUse">
+        <!-- 横600に、形のちがう木を7本。木を先に描き、丘を上に重ねる（木の根もとが丘に隠れる） -->
+        <path class="trunk" d="M58 118h4v60h-4Z M123.5 135h3v45h-3Z M208 124h4v54h-4Z M329 120h3v58h-3Z M389 140h3v38h-3Z M468.5 128h3v50h-3Z M543 126h4v52h-4Z"/>
+        <!-- 丸い木（大・中・小） -->
+        <path class="tree" d="M47 116a13 13 0 1 0 26 0a13 13 0 1 0-26 0Z M196 125a14 14 0 1 0 28 0a14 14 0 1 0-28 0Z M211 131a8 8 0 1 0 16 0a8 8 0 1 0-16 0Z M193 131a7 7 0 1 0 14 0a7 7 0 1 0-14 0Z M382.5 136a8 8 0 1 0 16 0a8 8 0 1 0-16 0Z M533 122a12 12 0 1 0 24 0a12 12 0 1 0-24 0Z M544 128a8 8 0 1 0 16 0a8 8 0 1 0-16 0Z"/>
+        <!-- 細長い木 -->
+        <ellipse class="tree" cx="330.5" cy="112" rx="7" ry="18"/>
+        <!-- 葉に当たる光（明るい色） -->
+        <path class="tree-light" d="M50 111a6 6 0 1 0 12 0a6 6 0 1 0-12 0Z M199 119a6 6 0 1 0 12 0a6 6 0 1 0-12 0Z M536 117a5 5 0 1 0 10 0a5 5 0 1 0-10 0Z M384 133a3 3 0 1 0 6 0a3 3 0 1 0-6 0Z"/>
+        <ellipse class="tree-light" cx="328" cy="106" rx="3" ry="9"/>
+        <!-- とがった木（針葉樹） -->
+        <path class="tree-dark" d="M125 100L136 120H114Z M125 110L139 132H111Z M125 120L141 144H109Z M470 88L483 110H457Z M470 100L486 124H454Z M470 112L489 138H451Z"/>
+        <path class="hill" d="M0 160Q75 132 150 152T300 160Q375 140 450 150T600 160V210H0Z"/>
+      </pattern>
+      <!-- 街灯の光：真ん中が明るく、外へ行くほど消えていく -->
+      <radialGradient id="g-glow">
+        <stop class="glow-color" offset="0"/>
+        <stop class="glow-color" offset="1" stop-opacity="0"/>
+      </radialGradient>
+      <pattern id="p-roadside" width="600" height="210" patternUnits="userSpaceOnUse">
+        <!-- 道路の向こう側に、街灯2本と、形のちがう低木を4つ並べる -->
+        <path class="shrub" d="M32 167A9 9 0 0 1 41 153A10 10 0 0 1 59 155A7.5 7.5 0 0 1 67 167Z"/>
+        <rect class="shrub" x="215" y="156" width="50" height="11" rx="5"/>
+        <path class="shrub" d="M316 167A8 8 0 0 1 325 154A9.5 9.5 0 0 1 340 154A8 8 0 0 1 348 167Z"/>
+        <path class="shrub" d="M530 167V156A10 12 0 0 1 550 156V167Z"/>
+        <!-- 葉に当たる光と、小さな花 -->
+        <path class="shrub-light" d="M45 154a4 4 0 1 0 8 0a4 4 0 1 0-8 0Z M329.5 153a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0Z"/>
+        <rect class="shrub-light" x="219" y="157.5" width="30" height="3" rx="1.5"/>
+        <ellipse class="shrub-light" cx="536" cy="150" rx="4" ry="5"/>
+        <path class="flower" d="M324.4 155a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Z M333.4 152a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Z M338.4 158a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Z M328.4 160a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Z M342.4 161a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0Z"/>
+        <!-- 街灯（2本） -->
+        <circle class="lamp-glow" cx="165" cy="110" r="20" fill="url(#g-glow)"/>
+        <circle class="lamp-glow" cx="465" cy="110" r="20" fill="url(#g-glow)"/>
+        <path class="pole" d="M150 167V111Q150 103.5 158 103.5H162 M450 167V111Q450 103.5 458 103.5H462"/>
+        <rect class="lamp-head" x="159" y="101.5" width="12" height="4" rx="1.5"/>
+        <rect class="lamp-head" x="459" y="101.5" width="12" height="4" rx="1.5"/>
+        <ellipse class="lamp" cx="165" cy="106" rx="5" ry="1.6"/>
+        <ellipse class="lamp" cx="465" cy="106" rx="5" ry="1.6"/>
+      </pattern>
+    </defs>
+  </svg>
+
+  <!-- ===== 景色（ホームと割り勘の画面の後ろ）：色は時間で変わり、山・丘・街灯が流れて車が走って見える ===== -->
+  <div class="scene" aria-hidden="true">
+    <div class="sun"></div>
+    <svg class="flow clouds" viewBox="0 0 3000 210"><rect width="3000" height="210" fill="url(#p-clouds)"/></svg>
+    <svg class="flow far" viewBox="0 0 3000 210"><rect width="3000" height="210" fill="url(#p-far)"/></svg>
+    <svg class="flow near" viewBox="0 0 3000 210"><rect width="3000" height="210" fill="url(#p-near)"/></svg>
+    <div class="road"></div>
+    <svg class="flow roadside" viewBox="0 0 3000 210"><rect width="3000" height="210" fill="url(#p-roadside)"/></svg>
+    <svg class="car" viewBox="0 0 170 56">
+      <path class="beam" d="M112 33L170 20V50Z"/>
+      <g class="car-body">
+        <path class="car-paint" d="M8 40Q8 29 22 27L38 13Q42 9 50 9H80Q88 9 92 15L102 27Q114 29 114 40V45H8Z"/>
+        <path class="car-window" d="M44 15Q46 13 50 13H62V27H33Z M67 13H80Q85 13 88 17L96 27H67Z"/>
+        <path class="car-light" d="M108 32h6v4h-6Z"/>
+        <path class="car-tail" d="M8 33h5v4h-5Z"/>
+      </g>
+      <g transform="translate(32 45)"><g class="wheel">
+        <circle class="tire" r="10"/><circle class="rim" r="6.5"/>
+        <path class="rim-hole" d="M0-5.2a1.6 1.6 0 1 0 0.01 0Z M3.42-2.71a1.6 1.6 0 1 0 0.01 0Z M2.12 1.31a1.6 1.6 0 1 0 0.01 0Z M-2.12 1.31a1.6 1.6 0 1 0 0.01 0Z M-3.42-2.71a1.6 1.6 0 1 0 0.01 0Z"/>
+        <circle class="hub" r="1.4"/>
+      </g></g>
+      <g transform="translate(90 45)"><g class="wheel">
+        <circle class="tire" r="10"/><circle class="rim" r="6.5"/>
+        <path class="rim-hole" d="M0-5.2a1.6 1.6 0 1 0 0.01 0Z M3.42-2.71a1.6 1.6 0 1 0 0.01 0Z M2.12 1.31a1.6 1.6 0 1 0 0.01 0Z M-2.12 1.31a1.6 1.6 0 1 0 0.01 0Z M-3.42-2.71a1.6 1.6 0 1 0 0.01 0Z"/>
+        <circle class="hub" r="1.4"/>
+      </g></g>
+    </svg>
+  </div>
+
+  <!-- ===== ホーム画面 ===== -->
+  <main class="screen" id="home-screen">
+    <!-- 上のバー：ホームと割り勘の画面で、同じ形・同じ高さにする -->
+    <header class="app-bar">
+      <span class="bar-space"></span>
+      <div class="bar-title">
+        <h1>おつドラ</h1>
+        <p>おつかれドライバー割<br>運転手にやさしい割り勘アプリ</p>
+      </div>
+      <button class="icon-btn" id="open-tutorial" aria-label="使い方">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.2A3 3 0 1 1 13.5 11.8C12.6 12.3 12 12.9 12 13.9V14.2"/><circle class="dot" cx="12" cy="17.7" r="1.2"/></svg>
+      </button>
+    </header>
+    <ul class="scroll" id="trip-list"></ul>
+    <button class="fab" id="new-trip" aria-label="割り勘を追加"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V19M5 12H19"/></svg></button>
+  </main>
+
+  <!-- ===== 旅行の画面 ===== -->
+  <main class="screen" id="trip-screen" hidden>
+    <header class="app-bar">
+      <button class="icon-btn" id="back" aria-label="ホームに戻る"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6L9 12L15 18"/></svg></button>
+      <div class="bar-title">
+        <h1 id="trip-name"></h1>
+        <p id="trip-info"></p>
+      </div>
+      <button class="icon-btn" id="edit-trip" aria-label="割り勘を編集"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-edit"/></svg></button>
+    </header>
+
+    <!-- メンバー -->
+    <section class="card panel" id="panel-members">
+      <!-- <form> で囲むと、キーボードの Enter（改行・完了）で「送信」が起きる -->
+      <form class="row" id="member-form">
+        <input type="text" id="member-name" placeholder="名前（例：たろう）">
+        <button type="button" id="add-member">追加</button>
+      </form>
+      <ul class="scroll" id="member-list"></ul>
+      <div class="setting">
+        運転手の割引
+        <select id="discount-type">
+          <option value="0">割引なし</option>
+          <option value="100">0円（全額）</option>
+          <option value="50">半額</option>
+          <option value="custom">％で指定</option>
+        </select>
+        <span id="percent-box">
+          <input type="number" id="discount-percent" min="0" max="100" enterkeyhint="done">％
+        </span>
+      </div>
+      <!-- 運転手が2人以上のときだけ出す -->
+      <div class="drive-share" id="drive-share-box">
+        <div class="setting">
+          割引の分け方
+          <select id="share-mode">
+            <option value="equal">均等</option>
+            <option value="km">距離（km）</option>
+            <option value="hour">時間</option>
+            <option value="ratio">割合</option>
+          </select>
+        </div>
+        <div class="drive-inputs" id="drive-inputs"></div>
+        <p class="note" id="share-note"></p>
+      </div>
+    </section>
+
+    <!-- 支出 -->
+    <section class="card panel" id="panel-expenses">
+      <button class="summary" id="summary">
+        <span>1人あたり<strong id="per-person"></strong></span>
+        <span id="driver-box"><span class="with-icon"><svg class="icon small" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-car"/></svg>運転手</span><strong id="per-driver"></strong></span>
+        <span class="summary-more">内訳 ›</span>
+      </button>
+      <ul class="scroll" id="expense-list"></ul>
+    </section>
+
+    <!-- 内訳（グラフ） -->
+    <section class="card panel" id="panel-chart">
+      <div class="legend">
+        <span><span class="swatch paid"></span>払った額</span>
+        <span><span class="swatch share"></span>負担額</span>
+      </div>
+      <p class="note chart-hint">名前を押すと、計算式が見られます</p>
+      <div class="scroll" id="chart"></div>
+    </section>
+
+    <!-- 精算 -->
+    <section class="card panel" id="panel-settle">
+      <div class="setting">
+        端数の単位
+        <select id="round-unit">
+          <option value="1">1円</option>
+          <option value="10">10円</option>
+          <option value="100">100円</option>
+        </select>
+      </div>
+      <div class="roulette" id="roulette-box">
+        <p class="note" id="round-note"></p>
+        <div class="roulette-names" id="roulette-names"></div>
+        <button class="sub-btn" id="spin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-target"/></svg><span id="spin-text">ルーレットで決める</span></button>
+      </div>
+      <p class="note" id="transfer-progress"></p>
+      <ul class="scroll" id="transfer-list"></ul>
+      <textarea id="copy-text" readonly hidden></textarea>
+      <button id="share"></button>
+    </section>
+
+    <!-- 支出を追加するボタン（支出のタブのときだけ出す。ホームの＋と同じ場所） -->
+    <button class="fab" id="new-expense" aria-label="支出を追加"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V19M5 12H19"/></svg></button>
+
+    <!-- タブ：親指が届きやすいように、画面の下に置く -->
+    <nav class="tabs">
+      <button class="tab" data-tab="members">メンバー</button>
+      <button class="tab" data-tab="expenses">支出</button>
+      <button class="tab" data-tab="chart">内訳</button>
+      <button class="tab" data-tab="settle">精算</button>
+    </nav>
+  </main>
+
+  <!-- ===== 旅行を作る・編集するシート ===== -->
+  <dialog id="trip-dialog">
+    <h2 id="trip-dialog-title" tabindex="-1" autofocus></h2>
+    <label class="field">タイトル
+      <input type="text" id="trip-name-input" enterkeyhint="done">
+    </label>
+    <div class="row">
+      <label class="field">開始日
+        <input type="date" id="trip-start">
+      </label>
+      <label class="field">終了日
+        <input type="date" id="trip-end">
+      </label>
+    </div>
+    <div class="row">
+      <button class="sub-btn" id="cancel-trip">キャンセル</button>
+      <button class="main-btn" id="save-trip">保存</button>
+    </div>
+    <button class="text-btn" id="delete-trip">この割り勘を削除</button>
+  </dialog>
+
+  <!-- ===== メンバーを編集するシート ===== -->
+  <dialog id="member-dialog">
+    <h2 tabindex="-1" autofocus>メンバーを編集</h2>
+    <label class="field">名前
+      <input type="text" id="member-edit-name" enterkeyhint="done">
+    </label>
+    <div class="row">
+      <button class="sub-btn" id="cancel-member">キャンセル</button>
+      <button class="main-btn" id="save-member">保存</button>
+    </div>
+  </dialog>
+
+  <!-- ===== 支出を追加・編集するシート ===== -->
+  <dialog id="expense-dialog">
+    <h2 id="expense-dialog-title" tabindex="-1" autofocus></h2>
+    <!-- 金額をいちばん上に（数字だけのキーボードを出す） -->
+    <div class="row">
+      <input type="text" inputmode="numeric" id="expense-amount" placeholder="金額（円）" enterkeyhint="done">
+      <select id="expense-payer"></select>
+    </div>
+    <!-- 項目：9つのボタン（中身は app.js で作る） -->
+    <div class="cat-grid" id="category-grid" role="radiogroup" aria-label="項目"></div>
+    <input type="text" id="expense-memo" placeholder="メモ（任意）" enterkeyhint="done">
+    <p class="note">割る人</p>
+    <div class="participants" id="participant-list"></div>
+    <label class="check-line">
+      <input type="checkbox" id="expense-discount">
+      <svg class="icon small" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-car"/></svg>運転手割引をかける
+    </label>
+    <div class="row">
+      <button class="sub-btn" id="cancel-expense">キャンセル</button>
+      <button class="main-btn" id="save-expense"></button>
+    </div>
+  </dialog>
+
+  <!-- ===== 1人の計算式を見せるシート ===== -->
+  <dialog id="calc-dialog">
+    <h2 id="calc-title" tabindex="-1" autofocus></h2>
+    <p class="note" id="calc-rule"></p>
+    <div class="calc" id="calc-body"></div>
+    <button class="sub-btn" id="close-calc">閉じる</button>
+  </dialog>
+
+  <!-- ===== 使い方（チュートリアル）：3枚のスライド ===== -->
+  <dialog class="tutorial" id="tutorial-dialog">
+    <button class="skip-btn" id="tutorial-skip">スキップ</button>
+    <div class="slides" id="slides" tabindex="-1" autofocus>
+      <section class="slide">
+        <svg class="icon slide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-car"/></svg>
+        <h2>おつドラへようこそ</h2>
+        <p>登録なしで使える割り勘アプリです。<br>飲み会も旅行も、車で出かけたときも。</p>
+        <p class="note">入力したデータは、このスマホの中だけに保存されます。</p>
+      </section>
+      <section class="slide">
+        <svg class="icon slide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-receipt"/></svg>
+        <h2>使い方は3ステップ</h2>
+        <ol class="steps">
+          <li><strong>メンバー</strong>を追加する</li>
+          <li><strong>支出</strong>を入れる（誰が払って、誰で割るか）</li>
+          <li><strong>精算</strong>で「誰が誰にいくら払うか」を見る。LINEなどにも送れます</li>
+        </ol>
+      </section>
+      <section class="slide">
+        <svg class="icon slide-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wheel"/></svg>
+        <h2>運転手にやさしい</h2>
+        <p>メンバーの「<span class="with-icon"><svg class="icon small" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-car"/></svg>運転手</span>」を押して、支出に「運転手割引」をかけると、運転手の負担を<strong>0円・半額・〇%引き</strong>にできます。</p>
+        <p class="note">運転手が2人以上なら、距離や時間の割合で割引を分け合えます。</p>
+        <div class="row">
+          <button class="sub-btn" id="tutorial-sample">お試しを見る</button>
+          <button class="main-btn" id="tutorial-start">はじめる</button>
+        </div>
+      </section>
+    </div>
+    <!-- 左右の矢印と、何枚目かを示す点 -->
+    <div class="slide-nav">
+      <button class="arrow-btn" id="slide-prev" aria-label="前へ"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6L9 12L15 18"/></svg></button>
+      <div class="dots" id="dots"></div>
+      <button class="arrow-btn" id="slide-next" aria-label="次へ"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg></button>
+    </div>
+  </dialog>
+
+  <!-- ===== 編集・削除のメニュー ===== -->
+  <dialog class="menu" id="row-menu" tabindex="-1">
+    <button id="menu-edit">編集</button>
+    <button class="danger" id="menu-delete">削除</button>
+  </dialog>
+
+  <!-- ===== 削除の確認 ===== -->
+  <dialog class="confirm" id="confirm-dialog">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <div class="row">
+      <button class="sub-btn" id="confirm-cancel"></button>
+      <button class="danger-btn" id="confirm-ok"></button>
+    </div>
+  </dialog>
+
+  <!-- ===== お知らせ ===== -->
+  <dialog class="confirm" id="message-dialog">
+    <p id="message-text"></p>
+    <button id="message-ok">OK</button>
+  </dialog>
+
+  <script src="app.js?v=20261224b"></script>
+</body>
+</html>
