@@ -1702,9 +1702,13 @@ function timeOfDay() {
   if (hour >= 16 && hour < 19) return "evening";
   return "night";
 }
+// スマホの上のふち（時計などが出る帯）の色。空のいちばん上の色に合わせる
+const THEME_COLORS = { morning: "#9fc9f5", day: "#4f9fec", evening: "#4a3f8f", night: "#070d24" };
 // <html data-time="…"> を書きかえると、CSS の色がまとめて変わる
 function updateSky() {
-  document.documentElement.dataset.time = timeOfDay();
+  const time = timeOfDay();
+  document.documentElement.dataset.time = time;
+  $("theme-color").content = THEME_COLORS[time];
 }
 updateSky();
 setInterval(updateSky, 60000);
@@ -1784,4 +1788,17 @@ showScreen();
 // 初めて開いたときだけ、使い方を自動で出す
 if (localStorage.getItem(TUTORIAL_KEY) === null) {
   openTutorial();
+}
+
+// ===== ホーム画面に追加できるようにする（PWA） =====
+// Service Worker（sw.js）を登録する。HTTPS か localhost でしか動かない
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(function () {
+    // 登録できなくても、アプリはふつうに使える
+  });
+}
+// ホーム画面から開いたときだけ、保存したデータを勝手に消さないようブラウザにお願いする
+// （ふつうのブラウザで開いたときに頼むと、Firefox では確認の窓が出てしまうため）
+if (window.matchMedia("(display-mode: standalone)").matches && navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist();
 }
