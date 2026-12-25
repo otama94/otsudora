@@ -329,6 +329,7 @@ function renderHome() {
   list.innerHTML = "";
   if (trips.length === 0) {
     list.innerHTML = '<li class="card empty">まだ割り勘がありません<br>右下の ＋ から作りましょう</li>';
+    addInstallCard(list);
     return;
   }
   const cards = [];
@@ -348,6 +349,7 @@ function renderHome() {
   for (let i = 0; i < cards.length; i++) {
     list.appendChild(makeTripCard(cards[i]));
   }
+  addInstallCard(list);
 }
 
 // ===== ホーム：カード1枚をつくる =====
@@ -428,6 +430,7 @@ function saveTrip() {
     const newTrip = createTrip(name, start, end);
     trips.push(newTrip);
     saveData();
+    askToKeepData();
     location.hash = newTrip.id;  // 作った旅行を開く
   } else {
     editingTrip.name = name;
@@ -1780,6 +1783,96 @@ async function fixTextCenter() {
   }
 }
 
+// ===== ホーム画面に追加の案内 =====
+const INSTALL_KEY = "drive-split-install";  // 案内を閉じたかを保存する名前
+// ホーム画面のアイコンから開いているか（true／false）
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
+// 使っているスマホの種類（iPad は Mac と名乗るので、指でさわれるかも見る）
+const isIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(navigator.userAgent);
+let installEvent = null;  // Chrome がくれる「追加の窓を出す道具」
+
+// アイコンから開いたときは、画面のいちばん下の帯の後ろまでページを広げる（CSS の --safe-b とセット）
+if (isStandalone) {
+  document.querySelector('meta[name="viewport"]').content += ", viewport-fit=cover";
+}
+
+// ----- 自分で作った割り勘があるか（お試しは数えない） -----
+function hasOwnTrip() {
+  return trips.some(function (t) { return t.id !== SAMPLE_ID; });
+}
+
+// ----- 一覧の下に案内のカードを足す -----
+function addInstallCard(list) {
+  if (isStandalone || localStorage.getItem(INSTALL_KEY) !== null) {
+    return;
+  }
+  // iPhone はデータが引き継がれないので、作る前から出す。Android は1件作ったあとに出す
+  if (!isIPhone && !(isAndroid && hasOwnTrip())) {
+    return;
+  }
+  const card = document.createElement("li");
+  card.className = "install-card";
+  card.innerHTML = '<img src="icons/icon-192.png" alt="">'
+    + '<div class="install-text"><span></span><button>追加のしかた</button></div>'
+    + '<button class="install-close" aria-label="案内を閉じる"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button>';
+  card.querySelector("span").textContent = isIPhone && !hasOwnTrip()
+    ? "割り勘を作る前に、ホーム画面に追加するのがおすすめです"
+    : "ホーム画面に追加すると、アプリのようにすぐ開けます";
+  card.querySelector(".install-text button").addEventListener("click", openInstall);
+  card.querySelector(".install-close").addEventListener("click", closeInstallCard);
+  list.appendChild(card);
+}
+
+// ----- 案内を閉じて、次からは出さない -----
+function closeInstallCard() {
+  localStorage.setItem(INSTALL_KEY, "closed");
+  renderHome();
+}
+
+// ----- 「追加のしかた」を押したとき -----
+function openInstall() {
+  if (installEvent !== null) {
+    installEvent.prompt();  // Chrome は、本物の追加の窓を出せる
+    installEvent = null;    // 1回しか使えない。次に押したときは手順を出す
+    return;
+  }
+  let steps = ["画面の上か下にある「⋮」（メニュー）を押す", "「ホーム画面に追加」か「インストール」を押す", "出てきた窓で「追加」か「インストール」を押す"];
+  let note = "いま使っているブラウザから追加すれば、作った割り勘もそのまま見られます。";
+  if (isIPhone) {
+    steps = ["共有ボタン（四角から上向きの矢印が出ているマーク）を押す。見つからないときは「…」の中を見る", "「ホーム画面に追加」を押す", "右上の「追加」を押す"];
+    note = "iPhone では、いまの画面で作った割り勘は引き継がれません。追加したあとは、ホーム画面のアイコンから開いて使ってください。";
+  }
+  $("install-steps").innerHTML = "";
+  for (let i = 0; i < steps.length; i++) {
+    const item = document.createElement("li");
+    item.textContent = steps[i];
+    $("install-steps").appendChild(item);
+  }
+  $("install-note").textContent = note + "LINE などの中で開いているときは、先に Safari や Chrome で開き直してください。";
+  $("install-dialog").showModal();
+}
+
+$("close-install").addEventListener("click", function () { $("install-dialog").close(); });
+// Chrome が「追加できます」と知らせてきたら、道具を取っておく
+window.addEventListener("beforeinstallprompt", function (event) {
+  event.preventDefault();  // Chrome が自動で出す案内は止める
+  installEvent = event;
+});
+// 追加が終わったら、案内を消す
+window.addEventListener("appinstalled", closeInstallCard);
+
+// ----- 保存したデータを勝手に消さないよう、ブラウザにお願いする -----
+// 割り勘を作ったときに呼ぶ。Firefox は許可の窓を出すので、アイコンから開いている人にだけお願いする
+async function askToKeepData() {
+  if (!isStandalone || !navigator.storage || !navigator.storage.persist) {
+    return;
+  }
+  if (!(await navigator.storage.persisted())) {  // もう許可されていれば、何もしない
+    navigator.storage.persist();
+  }
+}
+
 // ===== 最初に動かす =====
 window.addEventListener("hashchange", showScreen);
 fixTextCenter();
@@ -1796,9 +1889,4 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(function () {
     // 登録できなくても、アプリはふつうに使える
   });
-}
-// ホーム画面から開いたときだけ、保存したデータを勝手に消さないようブラウザにお願いする
-// （ふつうのブラウザで開いたときに頼むと、Firefox では確認の窓が出てしまうため）
-if (window.matchMedia("(display-mode: standalone)").matches && navigator.storage && navigator.storage.persist) {
-  navigator.storage.persist();
 }

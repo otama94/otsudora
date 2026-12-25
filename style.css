@@ -113,6 +113,28 @@ body::before {
   opacity: var(--stars);
 }
 
+/* ===== 画面のいちばん下（ホームに戻る線が出る帯） ===== */
+/* --safe-b：帯の高さ。ホーム画面から開いたときだけ使い、ほかでは0。大きすぎる値が来ても48pxまでにする */
+:root {
+  --safe-b: 0px;
+}
+@media (display-mode: standalone) {
+  :root {
+    --safe-b: min(env(safe-area-inset-bottom, 0px), 48px);
+  }
+}
+/* 帯の後ろまで道路を伸ばす（1px重ねて、すきまの線が出ないようにする） */
+body::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(var(--safe-b) + 1px);
+  pointer-events: none;
+  background-color: var(--road);
+}
+
 /* ===== 景色と走る車 ===== */
 /* 部品をまとめた SVG は、場所を取らないようにする */
 .parts {
@@ -140,7 +162,7 @@ body::before {
 }
 .scene {
   position: absolute;
-  bottom: 0;
+  bottom: var(--safe-b);
   left: 0;
   width: 100%;
   height: var(--h);
@@ -230,7 +252,7 @@ body::before {
 }
 /* 割り勘の画面：カードとタブを道路の上で止めて、車が見えるようにする */
 :root {
-  --road-top: calc(round(var(--h) * 0.15, 1px) + 6px);  /* 画面の下から、道路の少し上まで（round で1px単位にそろえ、半端な位置に置かない） */
+  --road-top: calc(round(var(--h) * 0.15, 1px) + 6px + var(--safe-b));  /* 画面の下から、道路の少し上まで（round で1px単位にそろえ、半端な位置に置かない） */
 }
 #trip-screen {
   padding-bottom: var(--road-top);
@@ -649,6 +671,53 @@ li {
   background: rgba(255, 255, 255, 0.8);
 }
 
+/* ===== ホーム画面に追加の案内 ===== */
+.install-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 6px 10px 12px;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 16px;
+}
+.card.empty + .install-card {
+  margin-top: 10px;
+}
+.install-card img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+}
+.install-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.install-text button {
+  display: block;
+  margin-top: 6px;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+.install-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: #5a7a9a;
+  background: none;
+}
+.install-close .icon {
+  width: 20px;
+  height: 20px;
+}
+
 /* ===== 横にスワイプできる行 ===== */
 .swipe {
   align-items: stretch;
@@ -858,7 +927,7 @@ dialog {
   max-height: 90dvh;
   overflow-y: auto;
   margin: auto auto 0;
-  padding: 18px 16px;
+  padding: 18px 16px calc(18px + var(--safe-b));
   color: #1e3a5f;
   background: rgba(255, 255, 255, 0.85);
   -webkit-backdrop-filter: blur(10px);
@@ -1142,6 +1211,7 @@ dialog h2 {
 .confirm {
   width: 300px;
   margin: auto;
+  padding-bottom: 18px;
   border-radius: 16px;
 }
 .confirm p {

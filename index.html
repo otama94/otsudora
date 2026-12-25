@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="おつドラ">
   <meta name="theme-color" content="#4f9fec" id="theme-color">
-  <link rel="stylesheet" href="style.css?v=20261225">
+  <link rel="stylesheet" href="style.css?v=20261225b">
 </head>
 <body>
   <!-- ===== 景色の部品（くり返し使う絵の型） ===== -->
@@ -348,6 +348,14 @@
     </div>
   </dialog>
 
+  <!-- ===== ホーム画面に追加のしかた（中の文は app.js が機種に合わせて入れる） ===== -->
+  <dialog id="install-dialog">
+    <h2 tabindex="-1" autofocus>ホーム画面に追加のしかた</h2>
+    <ol class="steps" id="install-steps"></ol>
+    <p class="note" id="install-note"></p>
+    <button class="sub-btn" id="close-install">閉じる</button>
+  </dialog>
+
   <!-- ===== 編集・削除のメニュー ===== -->
   <dialog class="menu" id="row-menu" tabindex="-1">
     <button id="menu-edit">編集</button>
@@ -370,6 +378,6 @@
     <button id="message-ok">OK</button>
   </dialog>
 
-  <script src="app.js?v=20261225"></script>
+  <script src="app.js?v=20261225b"></script>
 </body>
 </html>
