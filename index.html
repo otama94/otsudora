@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="おつドラ">
   <meta name="theme-color" content="#4f9fec" id="theme-color">
-  <link rel="stylesheet" href="style.css?v=20261229">
+  <link rel="stylesheet" href="style.css?v=2026122902">
 </head>
 <body>
   <!-- ===== 景色の部品（くり返し使う絵の型） ===== -->
@@ -107,14 +107,14 @@
   <!-- ===== 景色（ホームと割り勘の画面の後ろ）：色は時間で変わり、山・丘・街灯が流れて車が走って見える ===== -->
   <div class="scene" aria-hidden="true">
     <div class="sun"></div>
-    <svg class="flow clouds" viewBox="0 0 3000 210"><rect width="3000" height="210" fill="url(#p-clouds)"/></svg>
-    <svg class="flow mt-back" viewBox="0 0 3000 210"><rect width="3000" height="210" fill="url(#p-mt-back)"/></svg>
-    <svg class="flow mt-front" viewBox="0 0 3000 210"><rect width="3000" height="210" fill="url(#p-mt-front)"/></svg>
-    <svg class="flow woods-flow" viewBox="0 0 3000 210"><rect width="3000" height="210" fill="url(#p-woods)"/></svg>
-    <svg class="flow near" viewBox="0 0 3000 210"><rect width="3000" height="210" fill="url(#p-near)"/></svg>
+    <div class="flow clouds" data-picture="p-clouds"></div>
+    <div class="flow mt-back" data-picture="p-mt-back"></div>
+    <div class="flow mt-front" data-picture="p-mt-front"></div>
+    <div class="flow woods-flow" data-picture="p-woods"></div>
+    <div class="flow near" data-picture="p-near"></div>
     <!-- 道：上から、縁石・みぞ・路肩・白い線。残りが車線 -->
     <div class="road"><div class="curb"></div><div class="gutter"></div><div class="shoulder"></div><div class="line"></div></div>
-    <svg class="flow roadside" viewBox="0 0 3000 210"><rect width="3000" height="210" fill="url(#p-roadside)"/></svg>
+    <div class="flow roadside" data-picture="p-roadside"></div>
     <svg class="lamps" id="lamps"></svg>
     <svg class="car-shadow" viewBox="0 0 170 56"><path d="M15 50.5H96Q101 53 97 56.2Q92 58.6 60 58.8H14Q-7 58.8 -7 56.4Q-6 53 15 50.5Z"/></svg>
     <!-- 車：車体とタイヤを別の絵に分けて、いつものゆれは車体だけを動かす -->
@@ -395,6 +395,6 @@
     <button id="message-ok">OK</button>
   </dialog>
 
-  <script src="app.js?v=20261229"></script>
+  <script src="app.js?v=2026122902"></script>
 </body>
 </html>

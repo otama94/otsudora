@@ -100,7 +100,7 @@ html[data-time="night"] {
 html.sky-ready {
   transition: --sky1 3s, --sky2 3s, --sky3 3s;
 }
-html.sky-ready .parts *, html.sky-ready .scene *, html.sky-ready .bar-title, html.sky-ready body::before {
+html.sky-ready .scene *, html.sky-ready .bar-title, html.sky-ready body::before {
   transition: fill 3s, stroke 3s, background-color 3s, color 3s, opacity 3s, right 3s, bottom 3s, height 3s, box-shadow 3s;
 }
 
@@ -184,6 +184,12 @@ body::after {
 :root {
   --h: clamp(180px, min(max(62vw, 36dvh), 46dvh), 380px);  /* 景色の高さ */
 }
+/* 高さを7の倍数にすると、流れる絵の横はば（高さの 300/210 倍・600/210 倍）が半端にならず、つなぎ目が出ない */
+@supports (height: round(down, 10px, 7px)) {
+  :root {
+    --h: round(down, clamp(182px, min(max(62vw, 36dvh), 46dvh), 380px), 7px);
+  }
+}
 .scene {
   position: absolute;
   bottom: var(--safe-b);
@@ -193,30 +199,32 @@ body::after {
   overflow: hidden;
   pointer-events: none;
 }
-/* 流れる絵：横300の絵を10枚並べた帯を、1枚分（10%）ずらしてはくり返す */
+/* 流れる絵：app.js が作った画像を横に並べ、1枚分（--tile）ずらしてはくり返す */
 .flow {
+  --tile: calc(var(--h) * 600 / 210);
   position: absolute;
   bottom: 0;
   left: 0;
+  width: calc(100% + var(--tile));
   height: 100%;
-  width: auto;
-  aspect-ratio: 3000 / 210;
   animation: flow linear infinite;
 }
+.flow div {
+  position: absolute;
+  inset: 0;
+  background-size: var(--tile) 100%;
+  background-repeat: repeat-x;
+}
 @keyframes flow {
-  to { transform: translateX(-10%); }
+  to { transform: translateX(calc(var(--tile) * -1)); }
 }
-/* 横600の絵（雲のほか全部）は、帯の5分の1（20%）ずらす */
-@keyframes flow-wide {
-  to { transform: translateX(-20%); }
-}
-.clouds { animation-duration: 80s; opacity: var(--cloud); }
+.clouds { --tile: calc(var(--h) * 300 / 210); animation-duration: 80s; opacity: var(--cloud); }
 /* 遠いものほど、ゆっくり流れる */
-.mt-back { animation-name: flow-wide; animation-duration: 150s; }
-.mt-front { animation-name: flow-wide; animation-duration: 100s; }
-.woods-flow { animation-name: flow-wide; animation-duration: 52s; }
-.near { animation-name: flow-wide; animation-duration: 28s; }
-.roadside { bottom: -7%; animation-name: flow-wide; animation-duration: 14s; }  /* 下げて、低木を縁石のすぐ奥に立たせる */
+.mt-back { animation-duration: 150s; }
+.mt-front { animation-duration: 100s; }
+.woods-flow { animation-duration: 52s; }
+.near { animation-duration: 28s; }
+.roadside { bottom: -7%; animation-duration: 14s; }  /* 下げて、低木を縁石のすぐ奥に立たせる */
 .road {
   position: absolute;
   left: 0;

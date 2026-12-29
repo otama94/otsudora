@@ -1785,11 +1785,14 @@ function drawLamp(lamp, x) {
 }
 // 道ばたの絵（CSS の動き）が今どこまで流れたかを見て、街灯を同じだけ動かす
 function drawLamps() {
-  const moving = roadside.getAnimations().find(function (a) { return a.animationName === "flow-wide"; });
+  const moving = roadside.getAnimations().find(function (a) { return a.animationName === "flow"; });
   const seconds = moving ? (moving.currentTime || 0) / 1000 : 0;
   const moved = (seconds * 600 / 14) % LAMP.every;  // 14秒で600流れる
   Array.from(lampBox.children).forEach(function (lamp, i) {
-    drawLamp(lamp, LAMP.first + i * LAMP.every - moved);
+    const x = LAMP.first + i * LAMP.every - moved;
+    const visible = x > -50 && x < lampWidth + 50;
+    lamp.style.display = visible ? "" : "none";  // 画面の外にいる間は、かくして描かない（スマホを軽くするため）
+    if (visible) drawLamp(lamp, x);
   });
   return Boolean(moving);
 }
@@ -1811,6 +1814,54 @@ function moveLamps() {
 }
 setUpLamps();
 window.addEventListener("resize", setUpLamps);
+// ----- 流れる景色を画像にする -----
+// SVG のまま動かすと、Firefox が毎回描き直して重い。今の時間帯の色で画像を作り、それを流す
+let sceneryTime = "";  // いま描いてある時間帯
+
+// 絵の部品（<pattern>）を、色を書きこんだ画像の URL にする
+function pictureUrl(id) {
+  const pattern = $(id);
+  const colors = {};
+  pattern.querySelectorAll("[class]").forEach(function (part) {
+    const name = part.getAttribute("class");
+    if (!colors[name]) colors[name] = "." + name + "{fill:" + getComputedStyle(part).fill + "}";
+  });
+  const width = pattern.getAttribute("width");
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="210" viewBox="0 0 ' + width + ' 210">'
+    + "<style>" + Object.values(colors).join("") + "</style>" + pattern.innerHTML + "</svg>";
+  return URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+}
+// 時間帯が変わったら、新しい色の画像を上に重ね、3秒かけて入れかえる
+function drawScenery() {
+  const time = document.documentElement.dataset.time;
+  if (time === sceneryTime) return;
+  sceneryTime = time;
+  document.querySelectorAll(".flow").forEach(function (flow) {
+    const url = pictureUrl(flow.dataset.picture);
+    const image = new Image();
+    image.onload = function () {
+      if (time !== sceneryTime) return;  // 読みこむ間に、また時間帯が変わった
+      const old = Array.from(flow.children);
+      const layer = document.createElement("div");
+      layer.style.backgroundImage = "url(" + url + ")";
+      flow.appendChild(layer);
+      if (!old.length) return;
+      layer.style.opacity = 0;
+      layer.getBoundingClientRect();  // ここで一度「透明」を反映させてから、見えるようにする
+      layer.style.opacity = 1;
+      setTimeout(function () {
+        old.forEach(function (o) {
+          URL.revokeObjectURL(o.style.backgroundImage.slice(5, -2));  // 使い終わった画像を片づける
+          o.remove();
+        });
+      }, 3200);
+    };
+    image.src = url;
+  });
+}
+drawScenery();
+new MutationObserver(drawScenery).observe(document.documentElement, { attributeFilter: ["data-time"] });
+
 // 「動きを減らす」設定の人には、止めた絵を見せる。設定を戻したら、また動かす
 const lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 if (!lessMotion.matches) {
