@@ -56,6 +56,9 @@ h1, h2, p, ul {
   --car: #ff7a59; --window: #d6ecff; --cloud: 0.85; --stars: 0; --beam: 0;
   --card: rgba(255, 255, 255, 0.5);
   --on-sky: #1e3a5f;
+  --leaf-shade: #3e7f4a; --shrub-shade: #488852; --ground-shade: #427e51; --verge: #82c870; --tuft: #65b25a;
+  --mt-back: #afcbe9; --mt-back-lit: #c1d8f1; --mt-front: #84a8d1; --mt-front-lit: #a0bfe3; --woods: #63978d; --woods-lit: #6ea890; --near-lit: #9cd790; --near-shade: #82c871;
+  --curb: #bcc0c6; --gutter: #57606e; --shoulder: #7a828d; --line: #a0a6ae; --car-lower: #d8664e; --car-shadow: #474f5e;
 }
 html[data-time="morning"] {
   --sky1: #9fc9f5; --sky2: #ffd7b0; --sky3: #ffe9c9;
@@ -65,6 +68,9 @@ html[data-time="morning"] {
   --car: #ff7a59; --window: #d6ecff; --cloud: 0.85; --stars: 0; --beam: 0;
   --card: rgba(255, 255, 255, 0.5);
   --on-sky: #1e3a5f;
+  --leaf-shade: #468a50; --shrub-shade: #529158; --ground-shade: #4b8656; --verge: #91d07e; --tuft: #73be63;
+  --mt-back: #c3c9d1; --mt-back-lit: #d9d5ce; --mt-front: #93aacc; --mt-front-lit: #b2c0d3; --woods: #6f9e8e; --woods-lit: #7bb191; --near-lit: #aedb94; --near-shade: #91cf7f;
+  --curb: #c3c7cb; --gutter: #636b77; --shoulder: #878e98; --line: #aab0b6; --car-lower: #d8664e; --car-shadow: #505765;
 }
 html[data-time="evening"] {
   --sky1: #4a3f8f; --sky2: #e0708a; --sky3: #ffb36b;
@@ -74,6 +80,9 @@ html[data-time="evening"] {
   --car: #d9583f; --window: #ffd9a8; --cloud: 0.6; --stars: 0; --beam: 0;
   --card: rgba(255, 255, 255, 0.65);
   --on-sky: #ffffff;
+  --leaf-shade: #252341; --shrub-shade: #2a284a; --ground-shade: #27294a; --verge: #3a2850; --tuft: #34254b;
+  --mt-back: #874f79; --mt-back-lit: #a15980; --mt-front: #563f6e; --mt-front-lit: #724874; --woods: #3d2a4e; --woods-lit: #432e55; --near-lit: #55345b; --near-shade: #3a284e;
+  --curb: #795b71; --gutter: #252035; --shoulder: #392c42; --line: #5e485e; --car-lower: #b94a39; --car-shadow: #1f1c31;
 }
 html[data-time="night"] {
   --sky1: #070d24; --sky2: #14245a; --sky3: #2b3f7c;
@@ -83,6 +92,9 @@ html[data-time="night"] {
   --car: #a84a3c; --window: #ffe9a0; --cloud: 0.15; --stars: 1; --beam: 0.35;
   --card: rgba(255, 255, 255, 0.68);
   --on-sky: #ffffff;
+  --leaf-shade: #0f1c35; --shrub-shade: #111f3f; --ground-shade: #122140; --verge: #131c3c; --tuft: #10193a;
+  --mt-back: #25366a; --mt-back-lit: #2a3d76; --mt-front: #1e2c58; --mt-front-lit: #213060; --woods: #131c3a; --woods-lit: #151f40; --near-lit: #19244a; --near-shade: #131b3a;
+  --curb: #525b7a; --gutter: #191d2e; --shoulder: #252a3c; --line: #3f4760; --car-lower: #923f36; --car-shadow: #151a2b;
 }
 /* 時間帯が変わったら、3秒かけて色を変える（最初に開いたときは変化させない） */
 html.sky-ready {
@@ -142,8 +154,20 @@ body::after {
 }
 /* 絵の部品の色 */
 .cloud { fill: #ffffff; }
-.mountain { fill: var(--far); }
+.mt2 { fill: var(--mt-back); }
+.mt2-lit { fill: var(--mt-back-lit); }
+.mt1 { fill: var(--mt-front); }
+.mt1-lit { fill: var(--mt-front-lit); }
+.woods { fill: var(--woods); }
+.woods-lit { fill: var(--woods-lit); }
 .hill { fill: var(--near); }
+.hill-lit { fill: var(--near-lit); }
+.hill-dk { fill: var(--near-shade); }
+.leaf-d { fill: var(--leaf-shade); }
+.shrub-d { fill: var(--shrub-shade); }
+.ground-shade { fill: var(--ground-shade); }
+.verge { fill: var(--verge); }
+.tuft { fill: var(--tuft); }
 .tree { fill: var(--tree); }
 .tree-light { fill: var(--tree-light); }
 .tree-dark { fill: var(--tree-dark); }
@@ -182,14 +206,17 @@ body::after {
 @keyframes flow {
   to { transform: translateX(-10%); }
 }
-/* 横600の絵（丘と木、道ばた）は、帯の5分の1（20%）ずらす */
+/* 横600の絵（雲のほか全部）は、帯の5分の1（20%）ずらす */
 @keyframes flow-wide {
   to { transform: translateX(-20%); }
 }
 .clouds { animation-duration: 80s; opacity: var(--cloud); }
-.far { animation-duration: 50s; }
+/* 遠いものほど、ゆっくり流れる */
+.mt-back { animation-name: flow-wide; animation-duration: 150s; }
+.mt-front { animation-name: flow-wide; animation-duration: 100s; }
+.woods-flow { animation-name: flow-wide; animation-duration: 52s; }
 .near { animation-name: flow-wide; animation-duration: 28s; }
-.roadside { bottom: -7%; animation-name: flow-wide; animation-duration: 14s; }  /* 道路が細くなった分だけ下げて、低木と街灯を道路のふちに立たせる */
+.roadside { bottom: -7%; animation-name: flow-wide; animation-duration: 14s; }  /* 下げて、低木を縁石のすぐ奥に立たせる */
 .road {
   position: absolute;
   left: 0;
@@ -197,6 +224,20 @@ body::after {
   bottom: 0;
   height: 15%;
   background-color: var(--road);
+}
+/* 道の線は、道路の高さに合わせた割合で置く */
+.road div { position: absolute; left: 0; right: 0; }
+.curb { top: 0; height: 9%; background-color: var(--curb); }
+.gutter { top: 9%; height: 5%; background-color: var(--gutter); }
+.shoulder { top: 14%; height: 15%; background-color: var(--shoulder); }
+.line { top: 29%; height: 6%; background-color: var(--line); }
+/* 街灯：道ばたの絵と同じ高さに重ねる。形と位置は app.js で決める */
+.lamps {
+  position: absolute;
+  left: 0;
+  bottom: -7%;
+  width: 100%;
+  height: 100%;
 }
 .sun {
   position: absolute;
@@ -208,32 +249,82 @@ body::after {
   border-radius: 50%;
   box-shadow: 0 0 30px var(--sun);
 }
-/* 車は止まったまま。車体の小さなゆれと、タイヤの回転だけ動く */
-.car {
+/* 車は止まったまま。車体のゆれと、タイヤの回転だけ動く */
+.car, .car-shadow {
   position: absolute;
   left: max(14px, calc(50vw - 226px));
-  bottom: 4%;
+  bottom: 6%;
   width: calc(var(--h) * 0.44);
   aspect-ratio: 170 / 56;
 }
-/* 車体はいつも小さく上下にゆれる */
-.car-body { animation: bob 0.5s ease-in-out infinite alternate; }
-@keyframes bob {
-  to { transform: translateY(1px); }
+.car-shadow {
+  overflow: visible;
+  fill: var(--car-shadow);
 }
-/* 車全体は、小石をふんだように6秒ごとに「ガタン」とゆれる（前のタイヤ → 後ろのタイヤの順、約0.4秒） */
+.car svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* 車体はいつも、ゆっくり上下にゆれながら、前後にわずかにかたむく（長さを変えて、同じ動きのくり返しに見せない） */
+.car-heave, .car-pitch {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  animation: heave 0.85s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+}
+.car-pitch {
+  transform-origin: 32% 82%;
+  animation-name: pitch;
+  animation-duration: 1.3s;
+}
+@keyframes heave {
+  from { transform: translateY(0.5px); }
+  to { transform: translateY(-0.7px); }
+}
+@keyframes pitch {
+  from { transform: rotate(-0.22deg); }
+  to { transform: rotate(0.22deg); }
+}
+/* 車全体は、小石をふんだように6秒ごとに「ガタン」とゆれる（前のタイヤ → 後ろのタイヤの順、約0.5秒） */
+/* かくかくしないように、波の形を0.02秒ごとの点にして並べている */
 .car {
   transform-origin: 30% 100%;
-  animation: bump 6s ease-out infinite;
+  will-change: transform;
+  animation: bump 6s linear infinite;
 }
 @keyframes bump {
-  0%, 93%, 100% { transform: none; }
-  94% { transform: translateY(-2px) rotate(-1.5deg); }
-  95.5% { transform: translateY(0.5px) rotate(0.3deg); }
-  97% { transform: translateY(-1.5px) rotate(1deg); }
-  98.5% { transform: none; }
+  0%, 91.667%, 100% { transform: none; }
+  92.000% { transform: translateY(-0.110px) rotate(-0.115deg); }
+  92.333% { transform: translateY(-0.399px) rotate(-0.415deg); }
+  92.667% { transform: translateY(-0.755px) rotate(-0.785deg); }
+  93.000% { transform: translateY(-1.044px) rotate(-1.085deg); }
+  93.333% { transform: translateY(-1.154px) rotate(-1.200deg); }
+  93.667% { transform: translateY(-1.044px) rotate(-1.085deg); }
+  94.000% { transform: translateY(-0.783px) rotate(-0.761deg); }
+  94.333% { transform: translateY(-0.636px) rotate(-0.208deg); }
+  94.667% { transform: translateY(-0.687px) rotate(0.385deg); }
+  95.000% { transform: translateY(-0.916px) rotate(0.794deg); }
+  95.333% { transform: translateY(-1.088px) rotate(1.014deg); }
+  95.667% { transform: translateY(-0.999px) rotate(1.108deg); }
+  96.000% { transform: translateY(-0.699px) rotate(1.019deg); }
+  96.333% { transform: translateY(-0.323px) rotate(0.764deg); }
+  96.667% { transform: translateY(-0.021px) rotate(0.431deg); }
+  97.000% { transform: translateY(0.099px) rotate(0.156deg); }
+  97.333% { transform: translateY(0.047px) rotate(0.030deg); }
+  97.667% { transform: translateY(0.078px) rotate(-0.068deg); }
+  98.000% { transform: translateY(0.175px) rotate(-0.152deg); }
+  98.333% { transform: translateY(0.244px) rotate(-0.212deg); }
+  98.667% { transform: translateY(0.244px) rotate(-0.212deg); }
+  99.000% { transform: translateY(0.175px) rotate(-0.152deg); }
+  99.333% { transform: translateY(0.078px) rotate(-0.068deg); }
+  99.667% { transform: translateY(0.010px) rotate(-0.008deg); }
 }
 .car-paint { fill: var(--car); }
+.car-sill { fill: var(--car-lower); }
+.under { fill: #2a2a2a; }
 .car-window { fill: var(--window); }
 .car-light { fill: #ffe27a; }
 .car-tail { fill: #ff4b4b; }
@@ -259,7 +350,7 @@ body::after {
 }
 /* 動きを減らす設定にしている人には、止めた絵を見せる */
 @media (prefers-reduced-motion: reduce) {
-  .flow, .car, .car-body, .wheel, .slide { animation: none; }
+  .flow, .car, .car-heave, .car-pitch, .wheel, .slide { animation: none; }
 }
 
 /* ===== 上のバー（ホームと割り勘の画面で同じ形） ===== */

@@ -1723,6 +1723,101 @@ requestAnimationFrame(function () {
   });
 });
 
+// ===== 街灯（見る角度で、向きが変わって見える） =====
+// 街灯の腕は、道路のほう（手前）へのびている。画面の右では右向き、正面では縮み、左では左向きに見える。
+// 長さの単位は、景色の絵と同じ（たて210）
+const LAMP = { every: 300, first: 150, top: 102, eye: 150, far: 100, spread: 95 };  // 間かく・1本目の位置・高さ・目の高さ・目までの距離・広がり方
+const lampBox = $("lamps");
+const roadside = document.querySelector(".roadside");
+let lampWidth = 0;  // 画面の横はば（絵の単位）
+
+// 点の並びを、SVG の線の書き方（M…L…）にする
+function linePath(points) {
+  return "M" + points.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("L");
+}
+// 柱が x にあるとき、「手前へ depth・高さ y・横へ side」の点が、画面のどこに見えるか
+function lampPoint(x, depth, y, side) {
+  const zoom = LAMP.far / (LAMP.far - depth);  // 手前のものほど大きく見える
+  const shift = LAMP.spread * Math.tanh((x - lampWidth / 2) / LAMP.spread);
+  return [x + shift * (zoom - 1) + side * zoom, LAMP.eye + (y - LAMP.eye) * zoom];
+}
+// 点の集まりの、いちばん外側だけをつなぐ（街灯の笠の形）
+function outline(points) {
+  const sorted = points.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+  function half(list) {
+    const out = [];
+    list.forEach(function (p) {
+      while (out.length > 1) {
+        const a = out[out.length - 2];
+        const b = out[out.length - 1];
+        if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break;
+        out.pop();
+      }
+      out.push(p);
+    });
+    return out.slice(0, -1);
+  }
+  return half(sorted).concat(half(sorted.slice().reverse()));
+}
+// 街灯1本を、x の位置に描く
+function drawLamp(lamp, x) {
+  const top = LAMP.top;
+  const arm = [lampPoint(x, 0, 165, 0)];
+  for (let i = 0; i <= 8; i++) {
+    const k = i / 8;
+    arm.push(lampPoint(x, 10 * k * k, top + 9 * (1 - k) * (1 - k), 0));
+  }
+  arm.push(lampPoint(x, 13, top, 0));
+  const corners = [];
+  [11, 20].forEach(function (depth) {
+    [top - 1.6, top + 0.8].forEach(function (y) {
+      corners.push(lampPoint(x, depth, y, -2.1), lampPoint(x, depth, y, 2.1));
+    });
+  });
+  const under = top + 0.8;
+  const center = lampPoint(x, 15.5, top + 1, 0);
+  const [glow, pole, head, light] = lamp.children;
+  glow.setAttribute("cx", center[0].toFixed(1));
+  glow.setAttribute("cy", center[1].toFixed(1));
+  pole.setAttribute("d", linePath(arm));
+  head.setAttribute("d", linePath(outline(corners)) + "Z");
+  light.setAttribute("d", linePath([lampPoint(x, 12, under, -1.7), lampPoint(x, 12, under, 1.7), lampPoint(x, 19.4, under, 1.7), lampPoint(x, 19.4, under, -1.7)]) + "Z");
+}
+// 道ばたの絵（CSS の動き）が今どこまで流れたかを見て、街灯を同じだけ動かす
+function drawLamps() {
+  const moving = roadside.getAnimations().find(function (a) { return a.animationName === "flow-wide"; });
+  const seconds = moving ? (moving.currentTime || 0) / 1000 : 0;
+  const moved = (seconds * 600 / 14) % LAMP.every;  // 14秒で600流れる
+  Array.from(lampBox.children).forEach(function (lamp, i) {
+    drawLamp(lamp, LAMP.first + i * LAMP.every - moved);
+  });
+  return Boolean(moving);
+}
+// 画面の大きさに合わせて、いる本数だけ街灯を用意する
+function setUpLamps() {
+  const box = lampBox.getBoundingClientRect();
+  if (!box.height) return;
+  lampWidth = box.width / box.height * 210;
+  lampBox.setAttribute("viewBox", "0 0 " + lampWidth.toFixed(1) + " 210");
+  const one = '<g><circle class="lamp-glow" r="20" fill="url(#g-glow)"/><path class="pole"/><path class="lamp-head"/><path class="lamp"/></g>';
+  lampBox.innerHTML = one.repeat(Math.ceil(lampWidth / LAMP.every) + 1);
+  drawLamps();
+}
+// 毎回の書きかえに合わせて動かす。画面が見えていない間は、ブラウザが自動で止める
+function moveLamps() {
+  if (drawLamps()) {
+    requestAnimationFrame(moveLamps);
+  }
+}
+setUpLamps();
+window.addEventListener("resize", setUpLamps);
+// 「動きを減らす」設定の人には、止めた絵を見せる。設定を戻したら、また動かす
+const lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+if (!lessMotion.matches) {
+  requestAnimationFrame(moveLamps);
+}
+lessMotion.addEventListener("change", function () { requestAnimationFrame(moveLamps); });
+
 // ===== 字を上下のまん中にそろえる =====
 // フォントは、字の上と下に「すきま」を持っている。その大きさが上下で違うと、
 // ボタンの真ん中に置いても、字が少し上や下にずれて見える。
